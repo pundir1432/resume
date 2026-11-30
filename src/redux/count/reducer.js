@@ -6,7 +6,6 @@ const initialState = {
 };
 
 const counterReducer = (state = initialState, action) => {
-  console.log('Reducer called with action:', action, 'and state:', state);
   switch (action.type) {
       case INCREMENT:
           return {
