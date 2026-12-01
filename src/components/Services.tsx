@@ -74,9 +74,9 @@ export function Services() {
     <section
       ref={sectionRef}
       id="services"
-      className="relative overflow-hidden py-20 sm:py-28"
+      className="relative overflow-hidden py-14 sm:py-24 lg:py-28"
     >
-      <SectionDivider className="mx-auto mb-20 max-w-6xl" />
+      <SectionDivider className="mx-auto mb-12 sm:mb-16 lg:mb-20 max-w-6xl" />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
@@ -87,11 +87,15 @@ export function Services() {
           description="From responsive UI systems to Next.js architecture and REST API integrations, built with clarity and performance in mind."
         />
 
+        <p className="m-0 mb-3 font-mono text-[10px] tracking-widest text-lime-300/80 uppercase lg:hidden">
+          Swipe cards horizontally →
+        </p>
+
         {/* Dual-row opposing horizontal scroll drift on desktop + swipeable strip on mobile */}
-        <div className="space-y-5">
+        <div className="space-y-4 sm:space-y-5">
           <div
             ref={topRowRef}
-            className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 will-change-transform lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0"
+            className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 will-change-transform sm:gap-5 lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0"
           >
             {topServices.map((service, idx) => (
               <Reveal
@@ -99,7 +103,7 @@ export function Services() {
                 variant={SERVICE_VARIANTS[idx % SERVICE_VARIANTS.length]}
                 delay={idx * 75}
                 duration={680}
-                className="w-[82vw] max-w-[340px] shrink-0 snap-start sm:w-[320px] lg:w-auto lg:max-w-none"
+                className="w-[82vw] max-w-[330px] shrink-0 snap-start sm:w-[320px] lg:w-auto lg:max-w-none"
               >
                 <ServiceCard
                   service={service}
@@ -115,7 +119,7 @@ export function Services() {
 
           <div
             ref={bottomRowRef}
-            className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 will-change-transform lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0"
+            className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 will-change-transform sm:gap-5 lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0"
           >
             {bottomServices.map((service, idx) => {
               const globalIdx = idx + 3;

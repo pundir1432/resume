@@ -164,10 +164,19 @@ export function Hero() {
     setStep((prev) => (prev >= 8 ? prev : 0));
   }, []);
 
+  // Failsafe: never stay blank if intro callback is delayed
+  React.useEffect(() => {
+    if (skipIntro) return;
+    const t = window.setTimeout(() => {
+      handlePortraitRevealed();
+    }, 520);
+    return () => window.clearTimeout(t);
+  }, [skipIntro, handlePortraitRevealed]);
+
   // Step 0 -> Step 1: Badge appears briefly, then typing begins
   React.useEffect(() => {
     if (skipIntro || step !== 0) return;
-    const t = window.setTimeout(() => setStep(1), 200);
+    const t = window.setTimeout(() => setStep(1), 160);
     return () => window.clearTimeout(t);
   }, [step, skipIntro]);
 
@@ -260,13 +269,13 @@ export function Hero() {
   return (
     <section
       id="home"
-      className="relative flex min-h-screen items-center overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-20"
+      className="relative flex min-h-screen items-center overflow-hidden pt-24 pb-12 sm:pt-32 sm:pb-20"
     >
       <div
         ref={heroInnerRef}
         className="mx-auto w-full max-w-6xl px-4 will-change-transform sm:px-6"
       >
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
+        <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-8">
           {/* Left Column (Layout, typography, colors, spacing unchanged) */}
           <div className="order-2 lg:order-1 lg:col-span-7">
             {/* 1. Status / Experience Badge */}
@@ -293,7 +302,7 @@ export function Hero() {
             </div>
 
             {/* 2 & 3. Main Headline ("REACT / NEXT.JS" -> "DEVELOPER") with zero layout shift */}
-            <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-[62px] lg:leading-[1.06]">
+            <h1 className="font-display text-[32px] font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl sm:leading-tight lg:text-[62px] lg:leading-[1.06]">
               <span className="relative block">
                 <span className="invisible select-none" aria-hidden="true">
                   {LINE1_TEXT}
@@ -354,7 +363,7 @@ export function Hero() {
             </div>
 
             {/* 7 & 8. CTAs ("View Projects" then "Contact Me") */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-7 grid grid-cols-2 gap-3 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5">
               <div
                 className={cn(
                   "transition-all duration-500 ease-out",
@@ -368,6 +377,7 @@ export function Hero() {
                   onClick={(e) => scrollTo(e, "projects")}
                   variant="primary"
                   size="lg"
+                  className="w-full px-4 text-xs sm:w-auto sm:px-6 sm:text-[15px]"
                 >
                   View Projects
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -386,6 +396,7 @@ export function Hero() {
                   onClick={(e) => scrollTo(e, "contact")}
                   variant="secondary"
                   size="lg"
+                  className="w-full px-4 text-xs sm:w-auto sm:px-6 sm:text-[15px]"
                 >
                   Contact Me
                 </ActionButton>

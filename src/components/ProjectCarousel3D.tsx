@@ -25,6 +25,7 @@ export function ProjectCarousel3D({
 }: ProjectCarousel3DProps) {
   const stageRef = React.useRef<HTMLDivElement>(null);
   const cardRefs = React.useRef<(HTMLDivElement | null)[]>([]);
+  const touchStartX = React.useRef<number | null>(null);
   const stateRef = React.useRef({
     progress: 0,
     targetDelta: 0,
@@ -57,7 +58,7 @@ export function ProjectCarousel3D({
       const vw = window.innerWidth;
       if (vw < 640) {
         return {
-          spacing: 270,
+          spacing: 255,
           maxRotY: 9,
           arcDrop: 10,
           scaleDrop: 0.12,
@@ -126,7 +127,6 @@ export function ProjectCarousel3D({
           (1 - Math.min(1, absOff)) * 6;
         const scale = Math.max(0.7, 1.02 - absOff * cfg.scaleDrop);
         const rotY = Math.max(-30, Math.min(30, -off * cfg.maxRotY));
-        const tz = -Math.pow(absOff, 1.35) * 48;
 
         let opacity = 1 - Math.min(0.4, absOff * 0.15);
         if (absOff > cfg.fadeStart) {
@@ -138,10 +138,10 @@ export function ProjectCarousel3D({
 
         const zIndex = Math.round(50 - absOff * 10);
 
-        el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) scale(${scale.toFixed(4)}) rotateY(${rotY.toFixed(2)}deg)`;
+        el.style.transform = `perspective(1400px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotateY(${rotY.toFixed(2)}deg)`;
         el.style.opacity = opacity.toFixed(3);
         el.style.zIndex = String(zIndex);
-        el.style.pointerEvents = opacity > 0.35 ? "auto" : "none";
+        el.style.pointerEvents = opacity > 0.15 ? "auto" : "none";
       }
     };
 
@@ -151,7 +151,9 @@ export function ProjectCarousel3D({
 
       if (st.inView && document.visibilityState === "visible") {
         const targetSpeed = st.reduced || st.hovered ? 0 : 1;
-        st.speedFactor += (targetSpeed - st.speedFactor) * Math.min(1, dt * 5);
+        const rate = targetSpeed === 0 ? 18 : 5;
+        st.speedFactor += (targetSpeed - st.speedFactor) * Math.min(1, dt * rate);
+        if (targetSpeed === 0 && st.speedFactor < 0.02) st.speedFactor = 0;
 
         // Continuous LEFT -> CENTER -> RIGHT flow
         st.progress -= (dt / CYCLE_SECONDS) * st.speedFactor;
@@ -191,7 +193,25 @@ export function ProjectCarousel3D({
       onMouseLeave={() => {
         stateRef.current.hovered = false;
       }}
-      className="relative w-full overflow-hidden py-6 sm:py-10"
+      onTouchStart={(e) => {
+        touchStartX.current = e.touches[0]?.clientX ?? null;
+        stateRef.current.hovered = true;
+      }}
+      onTouchEnd={(e) => {
+        const startX = touchStartX.current;
+        const endX = e.changedTouches[0]?.clientX ?? null;
+        touchStartX.current = null;
+        if (startX !== null && endX !== null) {
+          const dx = endX - startX;
+          if (Math.abs(dx) > 36) {
+            nudge(dx < 0 ? 1 : -1);
+          }
+        }
+        window.setTimeout(() => {
+          stateRef.current.hovered = false;
+        }, 1200);
+      }}
+      className="relative w-full overflow-hidden py-4 sm:py-10"
       style={{
         perspective: "1500px",
         maskImage:
@@ -201,23 +221,20 @@ export function ProjectCarousel3D({
       }}
     >
       {/* 3D Carousel Track */}
-      <div
-        className="relative mx-auto flex h-[505px] w-full items-center justify-center sm:h-[520px]"
-        style={{ transformStyle: "preserve-3d" }}
-      >
+      <div className="relative mx-auto flex h-[445px] w-full items-center justify-center sm:h-[520px]">
         {ringProjects.map((project, idx) => (
           <div
             key={`${project.id}-${idx}`}
             ref={(el) => {
               cardRefs.current[idx] = el;
             }}
-            className="absolute w-[min(300px,calc(100vw-44px))] sm:w-[325px] lg:w-[345px] will-change-transform"
-            style={{
-              transformStyle: "preserve-3d",
-              backfaceVisibility: "hidden",
+            onPointerDownCapture={() => {
+              stateRef.current.hovered = true;
+              stateRef.current.speedFactor = 0;
             }}
+            className="absolute w-[min(286px,calc(100vw-48px))] sm:w-[325px] lg:w-[345px] will-change-transform"
           >
-            <div className="h-[465px] sm:h-[475px]">
+            <div className="h-[420px] sm:h-[475px]">
               <ProjectCard project={project} onOpenProject={onOpenProject} />
             </div>
           </div>
@@ -225,23 +242,26 @@ export function ProjectCarousel3D({
       </div>
 
       {/* Controls */}
-      <div className="mt-4 flex items-center justify-center gap-3">
+      <div className="mt-3 flex items-center justify-center gap-3 px-4 sm:mt-4">
         <button
           type="button"
           onClick={() => nudge(-1)}
           aria-label="Shift carousel left"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-zinc-950/80 text-zinc-300 backdrop-blur-md transition-colors hover:border-lime-400/50 hover:text-lime-300 cursor-pointer"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-zinc-950/80 text-zinc-300 backdrop-blur-md transition-colors hover:border-lime-400/50 hover:text-lime-300 cursor-pointer"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <span className="font-mono text-[11px] tracking-wider text-zinc-400 uppercase">
-          Hover to pause • Click Live Site to open
+        <span className="text-center font-mono text-[10px] tracking-wider text-zinc-400 uppercase sm:text-[11px]">
+          <span className="sm:hidden">Swipe or tap arrows • Live Site</span>
+          <span className="hidden sm:inline">
+            Hover to pause • Click Live Site to open
+          </span>
         </span>
         <button
           type="button"
           onClick={() => nudge(1)}
           aria-label="Shift carousel right"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-zinc-950/80 text-zinc-300 backdrop-blur-md transition-colors hover:border-lime-400/50 hover:text-lime-300 cursor-pointer"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-zinc-950/80 text-zinc-300 backdrop-blur-md transition-colors hover:border-lime-400/50 hover:text-lime-300 cursor-pointer"
         >
           <ChevronRight className="h-4 w-4" />
         </button>

@@ -10,6 +10,7 @@ import Services from '@/components/Services';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import ScrollStoryRail from '@/components/ui/ScrollStoryRail';
+import WhatsAppButton from '@/components/ui/WhatsAppButton';
 import PageTransition from '@/components/motion/PageTransition';
 
 export default function HomePage() {
@@ -18,6 +19,7 @@ export default function HomePage() {
       <AnimatedBackground />
       <Navbar />
       <ScrollStoryRail />
+      <WhatsAppButton />
       <PageTransition>
         <main className="relative z-10">
           <Hero />

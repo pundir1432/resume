@@ -9,6 +9,7 @@ import {
   Mail,
   MapPin,
   Phone,
+  MessageCircle,
   Send,
   Linkedin,
   Instagram,
@@ -26,6 +27,7 @@ import ActionButton from "@/components/ui/ActionButton";
 import MagneticHireButton from "@/components/MagneticHireButton";
 import SectionModal from "@/components/SectionModal";
 import Comments from "@/components/Comments";
+import TeamScoreGame from "@/components/TeamScoreGame";
 
 const schema = yup.object().shape({
   name: yup
@@ -160,8 +162,8 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="relative py-20 sm:py-28">
-      <SectionDivider className="mx-auto mb-20 max-w-6xl" />
+    <section id="contact" className="relative py-14 sm:py-24 lg:py-28">
+      <SectionDivider className="mx-auto mb-12 sm:mb-16 lg:mb-20 max-w-6xl" />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
@@ -176,7 +178,7 @@ export function Contact() {
         <Reveal variant="zoom-blur" delay={60} duration={780} className="mb-8">
           <SpotlightCard
             spotlightColor="rgba(158, 255, 31, 0.16)"
-            className="relative overflow-hidden border-lime-400/20 bg-gradient-to-br from-zinc-950/95 via-zinc-950/90 to-lime-950/20 p-7 sm:p-10"
+            className="relative overflow-hidden border-lime-400/20 bg-gradient-to-br from-zinc-950/95 via-zinc-950/90 to-lime-950/20 p-5 sm:p-10"
           >
             <div
               aria-hidden="true"
@@ -187,14 +189,14 @@ export function Contact() {
               }}
             />
 
-            <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+            <div className="relative z-10 flex flex-col justify-between gap-6 sm:gap-8 lg:flex-row lg:items-center">
               <div className="max-w-2xl">
                 <div className="inline-flex items-center gap-2 rounded-full border border-lime-400/25 bg-lime-400/10 px-3 py-1 font-mono text-[11px] text-lime-300">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-lime-400 shadow-[0_0_8px_rgba(158,255,31,0.95)]" />
                   Based in {PROFILE.location}
                 </div>
 
-                <h3 className="m-0 mt-4 font-poster text-4xl leading-[0.95] tracking-wide text-white sm:text-5xl lg:text-6xl">
+                <h3 className="m-0 mt-4 font-poster text-[34px] leading-[0.98] tracking-wide text-white sm:text-5xl lg:text-6xl">
                   HAVE AN IDEA OR ROLE?{" "}
                   <span className="lime-text-sheen">LET&apos;S SHIP IT.</span>
                 </h3>
@@ -205,11 +207,11 @@ export function Contact() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
                 <MagneticHireButton
                   href="#contact-name"
                   label="Start a Conversation"
-                  className="px-6 py-3.5 text-sm shadow-[0_0_28px_-6px_rgba(158,255,31,0.55)]"
+                  className="w-full justify-center px-6 py-3.5 text-sm shadow-[0_0_28px_-6px_rgba(158,255,31,0.55)] sm:w-auto"
                   onClick={(e) => {
                     e.preventDefault();
                     const input = document.getElementById("contact-name");
@@ -221,9 +223,21 @@ export function Contact() {
                   href={`mailto:${PROFILE.email}`}
                   variant="secondary"
                   size="lg"
+                  className="w-full sm:w-auto"
                 >
                   <Mail className="h-4 w-4 text-lime-300" />
                   Email Directly
+                </ActionButton>
+                <ActionButton
+                  href={PROFILE.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="secondary"
+                  size="lg"
+                  className="w-full sm:w-auto"
+                >
+                  <MessageCircle className="h-4 w-4 text-emerald-300" />
+                  WhatsApp
                 </ActionButton>
               </div>
             </div>
@@ -285,6 +299,24 @@ export function Contact() {
                         {PROFILE.phone}
                       </p>
                     </div>
+                  </a>
+
+                  <a
+                    href={PROFILE.whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3.5 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5 text-zinc-200 transition-colors hover:border-emerald-400/40 hover:bg-emerald-500/[0.06] no-underline"
+                  >
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
+                      <MessageCircle className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="m-0 text-xs text-zinc-500">WhatsApp</p>
+                      <p className="m-0 text-sm font-medium text-white">
+                        +91 {PROFILE.phone}
+                      </p>
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-300" />
                   </a>
 
                   <div className="flex items-center gap-3.5 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
@@ -349,7 +381,7 @@ export function Contact() {
                   tabIndex={-1}
                   autoComplete="off"
                   aria-hidden="true"
-                  className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
+                  className="pointer-events-none absolute top-0 left-0 h-0 w-0 overflow-hidden opacity-0"
                 />
                 <div>
                   <label
@@ -444,6 +476,10 @@ export function Contact() {
             </Reveal>
           </ScrollParallax>
         </div>
+
+        <Reveal variant="fade-up" delay={140} duration={700}>
+          <TeamScoreGame />
+        </Reveal>
       </div>
     </section>
   );

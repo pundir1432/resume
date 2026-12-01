@@ -19,8 +19,8 @@ export function Projects() {
     <>
       <FeaturedProject onOpenProject={setSelectedProject} />
 
-      <section id="projects" className="relative py-20 sm:py-28">
-        <SectionDivider className="mx-auto mb-20 max-w-6xl" />
+      <section id="projects" className="relative py-14 sm:py-24 lg:py-28">
+        <SectionDivider className="mx-auto mb-12 sm:mb-16 lg:mb-20 max-w-6xl" />
 
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <SectionHeading

@@ -1,12 +1,12 @@
 export interface SkillItem {
   name: string;
   category:
-    | "Frontend"
-    | "Frameworks"
-    | "UI"
-    | "State Management"
-    | "API"
-    | "Tools";
+  | "Frontend"
+  | "Frameworks"
+  | "UI"
+  | "State Management"
+  | "API"
+  | "Tools";
   accent: string;
   short: string;
 }
@@ -57,12 +57,12 @@ export interface ServiceItem {
   title: string;
   description: string;
   iconName:
-    | "atom"
-    | "layers"
-    | "smartphone"
-    | "plug"
-    | "gauge"
-    | "code";
+  | "atom"
+  | "layers"
+  | "smartphone"
+  | "plug"
+  | "gauge"
+  | "code";
   highlight: string;
 }
 
@@ -115,7 +115,8 @@ export const PROFILE = {
   location: "Industrial Area Phase 1, Chandigarh",
   email: "pankajpundir228@gmail.com",
   phone: "7668038069",
-  whatsapp: "https://wa.me/917534918002",
+  whatsapp:
+    "https://wa.me/917668038069?text=Hi%20Pankaj%2C%20I%20visited%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project%20or%20opportunity.",
   languages: ["Hindi", "English"],
   cvUrl: "/images/pankajsingh-cv.jpeg",
   portraitCutoutUrl: "/images/pankaj-banner-cutout.png",
@@ -134,8 +135,8 @@ export const PROFILE = {
     },
     {
       name: "Instagram",
-      href: "https://www.instagram.com/mr.p_7_p?igsh=NXQzYTh1emlwa2E=",
-      handle: "@mr.p_7_p",
+      href: "https://www.instagram.com/itsp_7_p?igsh=NXQzYTh1emlwa2E=",
+      handle: "@itsp_7_p",
     },
     {
       name: "Facebook",

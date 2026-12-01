@@ -19,7 +19,7 @@ export function IntroAnimation({
   onPortraitRevealed,
   skipIntro = false,
 }: IntroAnimationProps) {
-  const [portraitVisible, setPortraitVisible] = React.useState(skipIntro);
+  const [portraitVisible, setPortraitVisible] = React.useState(true);
   const [hovered, setHovered] = React.useState(false);
 
   const stageRef = React.useRef<HTMLDivElement>(null);
@@ -29,23 +29,18 @@ export function IntroAnimation({
   const rafRef = React.useRef<number>(0);
 
   React.useEffect(() => {
+    setPortraitVisible(true);
     if (skipIntro) {
-      setPortraitVisible(true);
       onPortraitRevealed?.();
       return;
     }
 
-    // Step 1: Reveal portrait smoothly on mount
-    const tShow = window.setTimeout(() => {
-      setPortraitVisible(true);
-    }, 60);
-
+    // Trigger left-column typing right as the portrait comes into focus
     const tDone = window.setTimeout(() => {
       onPortraitRevealed?.();
-    }, 780);
+    }, 360);
 
     return () => {
-      window.clearTimeout(tShow);
       window.clearTimeout(tDone);
     };
   }, [skipIntro, onPortraitRevealed]);
@@ -118,13 +113,13 @@ export function IntroAnimation({
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative mx-auto flex h-[410px] w-full max-w-[500px] items-end justify-center overflow-visible sm:h-[470px] lg:h-[520px]"
+      className="relative mx-auto flex h-[300px] w-full max-w-[500px] items-end justify-center overflow-visible sm:h-[470px] lg:h-[520px]"
     >
       {/* Soft Neon-Green Glow behind portrait (intensifies subtly on hover) */}
       <div
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute top-1/2 left-1/2 h-[310px] w-[310px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[90px] transition-all duration-[1000ms] ease-out sm:h-[380px] sm:w-[380px]",
+          "pointer-events-none absolute top-1/2 left-1/2 h-[230px] w-[230px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[90px] transition-all duration-[1000ms] ease-out sm:h-[380px] sm:w-[380px]",
           portraitVisible
             ? hovered
               ? "scale-110 opacity-75"
@@ -145,7 +140,7 @@ export function IntroAnimation({
       >
         <span
           className={cn(
-            "font-poster text-[86px] leading-[0.84] tracking-[0.04em] transition-all duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform sm:text-[118px] lg:text-[132px]",
+            "font-poster text-[66px] leading-[0.84] tracking-[0.04em] transition-all duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform sm:text-[118px] lg:text-[132px]",
             "bg-gradient-to-b from-lime-300 via-lime-400 to-emerald-500/40 bg-clip-text text-transparent",
             showBackdropText
               ? "translate-y-0 scale-100 opacity-90 blur-0"
@@ -156,7 +151,7 @@ export function IntroAnimation({
         </span>
         <span
           className={cn(
-            "font-poster text-[86px] leading-[0.84] tracking-[0.04em] transition-all duration-[950ms] delay-100 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform sm:text-[118px] lg:text-[132px]",
+            "font-poster text-[66px] leading-[0.84] tracking-[0.04em] transition-all duration-[950ms] delay-100 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform sm:text-[118px] lg:text-[132px]",
             "poster-outline-text",
             showBackdropText
               ? "translate-y-0 scale-100 opacity-80 blur-0"
@@ -169,15 +164,15 @@ export function IntroAnimation({
 
       {/* Step 1 Portrait Reveal + Interactive Hover 3D Tilt / Light Sheen */}
       <div
-        ref={portraitRef}
         className={cn(
-          "relative z-10 flex h-full w-full items-end justify-center transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
-          !hovered && "duration-[950ms]",
-          portraitVisible
-            ? "translate-y-0 scale-100 opacity-100 blur-0"
-            : "translate-y-7 scale-[0.92] opacity-0 blur-[12px]"
+          "relative z-10 h-full w-full",
+          !skipIntro && "hero-portrait-enter"
         )}
-        style={{
+      >
+        <div
+          ref={portraitRef}
+          className="relative flex h-full w-full items-end justify-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+          style={{
           maskImage:
             "linear-gradient(to bottom, #000 0%, #000 78%, rgba(0,0,0,0.45) 90%, transparent 100%)",
           WebkitMaskImage:
@@ -216,6 +211,7 @@ export function IntroAnimation({
             } as React.CSSProperties
           }
         />
+        </div>
       </div>
     </div>
   );

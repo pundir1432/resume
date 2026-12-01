@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Layers, X } from "lucide-react";
 import type { ProjectItem } from "@/data/portfolio";
 import ActionButton from "@/components/ui/ActionButton";
@@ -39,7 +40,7 @@ export function ProjectDetailModal({
     };
   }, [project, onClose]);
 
-  if (!project) return null;
+  if (!project || typeof document === "undefined") return null;
 
   const currentIdx = projects.findIndex((p) => p.id === project.id);
   const prevProject =
@@ -47,12 +48,12 @@ export function ProjectDetailModal({
   const nextProject =
     currentIdx < projects.length - 1 ? projects[currentIdx + 1] : projects[0];
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-detail-title"
-      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-[70] flex w-screen max-w-full items-center justify-center p-3 sm:p-6"
     >
       {/* Full-screen backdrop */}
       <div
@@ -66,7 +67,7 @@ export function ProjectDetailModal({
       {/* Transitioning Full-Screen Card */}
       <div
         className={cn(
-          "relative z-10 flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-lime-400/20 bg-zinc-950/95 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.95)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "relative z-10 flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-3xl border border-lime-400/20 bg-zinc-950/95 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.95)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:max-h-[92vh] sm:max-w-4xl",
           entered
             ? "translate-y-0 scale-100 opacity-100 blur-0"
             : "translate-y-6 scale-[0.96] opacity-0 blur-[8px]"
@@ -189,7 +190,8 @@ export function ProjectDetailModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

@@ -87,8 +87,8 @@ export function ExperienceTimeline() {
   }, []);
 
   return (
-    <section id="experience" className="relative py-20 sm:py-28">
-      <SectionDivider />
+    <section id="experience" className="relative py-14 sm:py-24 lg:py-28">
+      <SectionDivider className="mx-auto mb-12 sm:mb-16 lg:mb-20 max-w-6xl" />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">

@@ -65,6 +65,12 @@ export function ActionButton({
     el.style.transform = "translate3d(0, 0, 0)";
   };
 
+  const handlePointerDown = () => {
+    const el = elRef.current;
+    if (!el) return;
+    el.style.transform = "translate3d(0, 0, 0)";
+  };
+
   const sharedClasses = cn(
     "group relative inline-flex items-center justify-center overflow-hidden rounded-full transition-all duration-300 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer",
     SIZE_STYLES[size],
@@ -95,6 +101,7 @@ export function ActionButton({
         rel={rel}
         aria-label={ariaLabel}
         onClick={onClick}
+        onPointerDown={handlePointerDown}
         onPointerMove={handleMove}
         onPointerLeave={handleLeave}
         className={sharedClasses}
@@ -111,6 +118,7 @@ export function ActionButton({
       disabled={disabled}
       aria-label={ariaLabel}
       onClick={onClick}
+      onPointerDown={handlePointerDown}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
       className={sharedClasses}

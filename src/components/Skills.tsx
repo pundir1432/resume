@@ -101,8 +101,8 @@ export function Skills() {
   }, [renderedCategory]);
 
   return (
-    <section id="skills" className="relative py-20 sm:py-28">
-      <SectionDivider className="mx-auto mb-20 max-w-6xl" />
+    <section id="skills" className="relative py-14 sm:py-24 lg:py-28">
+      <SectionDivider className="mx-auto mb-12 sm:mb-16 lg:mb-20 max-w-6xl" />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid items-end gap-8 lg:grid-cols-12">
@@ -122,7 +122,7 @@ export function Skills() {
                 ref={tabListRef}
                 role="tablist"
                 aria-label="Filter skills by category"
-                className="relative inline-flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-zinc-950/80 p-1.5 backdrop-blur-xl"
+                className="no-scrollbar relative flex w-full flex-nowrap gap-1.5 overflow-x-auto rounded-2xl border border-white/10 bg-zinc-950/80 p-1.5 backdrop-blur-xl sm:inline-flex sm:w-auto sm:flex-wrap sm:overflow-visible"
               >
                 {/* Moving Neon Green Active Pill */}
                 <span
@@ -150,7 +150,7 @@ export function Skills() {
                       aria-selected={isActive}
                       onClick={() => handleCategoryChange(category)}
                       className={cn(
-                        "relative z-10 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors duration-200 cursor-pointer",
+                        "relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors duration-200 cursor-pointer",
                         isActive
                           ? "text-zinc-950 font-semibold"
                           : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"
@@ -203,7 +203,7 @@ export function Skills() {
         {/* Animated Layout Grid (exits with blur/drop -> rearranges & staggers in) */}
         <div
           className={cn(
-            "mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4",
+            "mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4",
             "transition-all duration-200 ease-out"
           )}
         >
@@ -215,7 +215,7 @@ export function Skills() {
                 key={`${renderedCategory}-${skill.name}`}
                 className={cn(
                   "transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
-                  isFeatured && "sm:col-span-2 lg:col-span-2",
+                  isFeatured && "col-span-2 sm:col-span-2 lg:col-span-2",
                   gridPhase === "exiting"
                     ? "translate-y-3 scale-[0.96] opacity-0 blur-[8px]"
                     : "translate-y-0 scale-100 opacity-100 blur-0"
