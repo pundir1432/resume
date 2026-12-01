@@ -12,7 +12,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative border-t border-white/[0.08] bg-zinc-950/70 py-10 backdrop-blur-md">
+    <footer className="relative border-t border-white/[0.08] bg-zinc-950/70 pt-10 pb-24 backdrop-blur-md sm:py-10">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6">
         <div className="text-center sm:text-left">
           <p className="m-0 font-display text-sm font-semibold text-white">

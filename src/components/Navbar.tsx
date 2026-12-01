@@ -191,6 +191,15 @@ export function Navbar() {
                   </li>
                 );
               })}
+              <li className="pt-2">
+                <a
+                  href="#contact"
+                  onClick={(e) => scrollTo(e, "contact")}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-lime-400 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-lime-300 no-underline"
+                >
+                  Hire Me
+                </a>
+              </li>
             </ul>
           </div>
         </div>

@@ -22,8 +22,8 @@ export function FeaturedProject({ onOpenProject }: FeaturedProjectProps) {
   if (!featured) return null;
 
   return (
-    <section id="featured-project" className="relative py-20 sm:py-28">
-      <SectionDivider className="mx-auto mb-20 max-w-6xl" />
+    <section id="featured-project" className="relative py-14 sm:py-24 lg:py-28">
+      <SectionDivider className="mx-auto mb-12 sm:mb-16 lg:mb-20 max-w-6xl" />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading

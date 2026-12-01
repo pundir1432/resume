@@ -14,8 +14,6 @@ export interface ProjectCardProps {
 export function ProjectCard({ project, onOpenProject }: ProjectCardProps) {
   return (
     <SpotlightCard
-      tilt
-      maxTilt={2}
       data-cursor="view"
       className="group relative h-full overflow-hidden border-white/10 bg-zinc-950/90 p-5 sm:p-6"
     >
@@ -87,6 +85,7 @@ export function ProjectCard({ project, onOpenProject }: ProjectCardProps) {
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
+              magnetic={false}
               variant={idx === 0 ? "primary" : "secondary"}
               size="sm"
             >
@@ -97,6 +96,7 @@ export function ProjectCard({ project, onOpenProject }: ProjectCardProps) {
         ) : (
           <ActionButton
             onClick={() => onOpenProject?.(project)}
+            magnetic={false}
             variant="secondary"
             size="sm"
           >

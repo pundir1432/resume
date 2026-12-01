@@ -1,9 +1,7 @@
-import { promises as fs } from 'fs';
-import path from 'path';
+import nodemailer from 'nodemailer';
 import { NextResponse } from 'next/server';
-import { PROFILE } from '@/data/portfolio';
 
-const dbPath = path.join(process.cwd(), 'db.json');
+export const runtime = 'nodejs';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COOLDOWN_MS = 15_000;
@@ -45,19 +43,11 @@ function checkServerRateLimit(ip) {
   return null;
 }
 
-async function readDb() {
-  try {
-    const raw = await fs.readFile(dbPath, 'utf-8');
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed?.data) ? parsed : { data: [] };
-  } catch {
-    return { data: [] };
-  }
-}
-
 export async function GET() {
-  const db = await readDb();
-  return NextResponse.json(db.data);
+  return NextResponse.json(
+    { success: false, error: 'Method not allowed.' },
+    { status: 405 }
+  );
 }
 
 export async function POST(request) {
@@ -65,8 +55,15 @@ export async function POST(request) {
     const body = await request.json();
     const payload = body?.data ?? body;
 
+    if (!payload || typeof payload !== 'object') {
+      return NextResponse.json(
+        { success: false, error: 'Invalid request payload.' },
+        { status: 400 }
+      );
+    }
+
     const honeypot =
-      typeof payload?.company_website === 'string'
+      typeof payload.company_website === 'string'
         ? payload.company_website.trim()
         : '';
     if (honeypot) {
@@ -76,15 +73,13 @@ export async function POST(request) {
       );
     }
 
-    const name = typeof payload?.name === 'string' ? payload.name.trim() : '';
-    const email =
-      typeof payload?.email === 'string' ? payload.email.trim() : '';
+    const name = typeof payload.name === 'string' ? payload.name.trim() : '';
+    const email = typeof payload.email === 'string' ? payload.email.trim() : '';
     const message =
-      typeof payload?.message === 'string' ? payload.message.trim() : '';
-    const phone =
-      typeof payload?.phone === 'string' ? payload.phone.trim() : '';
+      typeof payload.message === 'string' ? payload.message.trim() : '';
+    const phone = typeof payload.phone === 'string' ? payload.phone.trim() : '';
     const subject =
-      typeof payload?.subject === 'string' ? payload.subject.trim() : '';
+      typeof payload.subject === 'string' ? payload.subject.trim() : '';
 
     if (name.length < 2 || name.length > 100) {
       return NextResponse.json(
@@ -125,30 +120,61 @@ export async function POST(request) {
       );
     }
 
-    const resendKey = process.env.RESEND_API_KEY?.trim();
-    if (!resendKey) {
+    const gmailUser = process.env.GMAIL_USER?.trim();
+    const gmailAppPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, '');
+
+    if (
+      !gmailUser ||
+      !gmailAppPassword ||
+      gmailUser.toLowerCase() === 'yourgmail@gmail.com'
+    ) {
+      const msg =
+        gmailUser?.toLowerCase() === 'yourgmail@gmail.com'
+          ? 'GMAIL_USER in .env.local is still set to the placeholder "yourgmail@gmail.com". Replace it with your real Gmail address and restart the server.'
+          : 'Gmail service is not configured yet. Please set GMAIL_USER and GMAIL_APP_PASSWORD in .env.local.';
+      console.error('Contact API config error:', msg);
       return NextResponse.json(
-        {
-          success: false,
-          error:
-            'Email service is not configured yet. Please add RESEND_API_KEY in .env.local.',
-        },
-        { status: 503 }
+        { success: false, error: msg },
+        { status: 500 }
       );
     }
 
-    const toEmail = process.env.CONTACT_TO_EMAIL?.trim() || PROFILE.email;
-    const fromEmail =
-      process.env.CONTACT_FROM_EMAIL?.trim() ||
-      'Portfolio Contact <onboarding@resend.dev>';
+    const knownKeys = new Set([
+      'name',
+      'email',
+      'phone',
+      'subject',
+      'message',
+      'company_website',
+    ]);
+    const extraFields = Object.entries(payload)
+      .filter(
+        ([k, v]) =>
+          !knownKeys.has(k) &&
+          typeof v === 'string' &&
+          v.trim().length > 0 &&
+          v.trim().length <= 500
+      )
+      .map(([k, v]) => [k, v.trim()]);
+
+    const transporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      auth: {
+        user: gmailUser,
+        pass: gmailAppPassword,
+      },
+    });
 
     const textLines = [
-      'New Portfolio Contact',
+      'New Portfolio Contact Form Submission',
       '',
       `Name: ${name}`,
       `Email: ${email}`,
       ...(phone ? [`Phone: ${phone}`] : []),
       ...(subject ? [`Subject: ${subject}`] : []),
+      ...extraFields.map(([k, v]) => `${k}: ${v}`),
       '',
       'Message:',
       message,
@@ -156,66 +182,49 @@ export async function POST(request) {
 
     const htmlBody = `
       <div style="font-family:Inter,Arial,sans-serif;background:#090b0a;color:#f4f7f4;padding:24px;border-radius:12px;border:1px solid #27272a;">
-        <h2 style="margin:0 0 16px;color:#a3e635;">New Portfolio Contact</h2>
+        <h2 style="margin:0 0 16px;color:#a3e635;">New Portfolio Contact Form Submission</h2>
         <p style="margin:6px 0;"><strong>Name:</strong> ${escapeHtml(name)}</p>
         <p style="margin:6px 0;"><strong>Email:</strong> ${escapeHtml(email)}</p>
         ${phone ? `<p style="margin:6px 0;"><strong>Phone:</strong> ${escapeHtml(phone)}</p>` : ''}
         ${subject ? `<p style="margin:6px 0;"><strong>Subject:</strong> ${escapeHtml(subject)}</p>` : ''}
+        ${extraFields
+          .map(
+            ([k, v]) =>
+              `<p style="margin:6px 0;"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</p>`
+          )
+          .join('')}
         <p style="margin:14px 0 6px;"><strong>Message:</strong></p>
         <div style="white-space:pre-wrap;background:#111413;padding:14px;border-radius:8px;border:1px solid #27272a;color:#e4e4e7;">${escapeHtml(message)}</div>
       </div>
     `;
 
-    const resendRes = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: [toEmail],
-        reply_to: email,
+    try {
+      await transporter.sendMail({
+        from: `Portfolio Contact <${gmailUser}>`,
+        to: gmailUser,
+        replyTo: email,
         subject: subject
-          ? `New Portfolio Contact: ${subject}`
-          : `New Portfolio Contact from ${name}`,
+          ? `New Portfolio Contact Form Submission: ${subject}`
+          : 'New Portfolio Contact Form Submission',
         text: textLines.join('\n'),
         html: htmlBody,
-      }),
-    });
-
-    if (!resendRes.ok) {
-      const errJson = await resendRes.json().catch(() => ({}));
+      });
+    } catch (mailErr) {
+      console.error('Gmail SMTP send failed:', mailErr);
+      const isAuthErr =
+        mailErr?.code === 'EAUTH' || mailErr?.responseCode === 535;
       return NextResponse.json(
         {
           success: false,
-          error:
-            errJson?.message ||
-            'Failed to send email notification. Please try again.',
+          error: isAuthErr
+            ? 'Gmail authentication failed (535). Verify GMAIL_USER and GMAIL_APP_PASSWORD in .env.local match your Google App Password.'
+            : 'Failed to send email via Gmail SMTP. Please try again later.',
         },
-        { status: 502 }
+        { status: 500 }
       );
     }
 
-    const emailResult = await resendRes.json().catch(() => ({}));
-
-    const entry = {
-      id: Math.random().toString(36).slice(2, 8),
-      data: { name, email, message, ...(phone ? { phone } : {}), ...(subject ? { subject } : {}) },
-      emailId: emailResult?.id || null,
-      createdAt: new Date().toISOString(),
-    };
-
-    const db = await readDb();
-    db.data.push(entry);
-
-    try {
-      await fs.writeFile(dbPath, JSON.stringify(db, null, 2), 'utf-8');
-    } catch (writeErr) {
-      console.warn('Could not persist to db.json:', writeErr);
-    }
-
-    return NextResponse.json({ success: true, entry }, { status: 200 });
+    return NextResponse.json({ success: true }, { status: 200 });
   } catch {
     return NextResponse.json(
       { success: false, error: 'Invalid request payload.' },
